@@ -1,5 +1,5 @@
-import index
-import admin
-import users
-import images
-import sponsor
+from . import index
+from . import admin
+from . import users
+from . import images
+from . import sponsor

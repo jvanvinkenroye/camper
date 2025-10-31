@@ -51,7 +51,7 @@ class DuplicateBarcamp(BarcampBaseHandler):
             if "events" not in self.request.form:
                 self.barcamp.events = {}
             else:
-                for eid, event in self.barcamp.events.items():
+                for eid, event in list(self.barcamp.events.items()):
                     event['participants'] = []
                     event['maybe'] = []
                     event['waiting_list'] = []
@@ -72,8 +72,8 @@ class DuplicateBarcamp(BarcampBaseHandler):
 
 
             # create new pad uids
-            self.barcamp.planning_pad = unicode(uuid.uuid4())
-            self.barcamp.documentation_pad = unicode(uuid.uuid4())
+            self.barcamp.planning_pad = str(uuid.uuid4())
+            self.barcamp.documentation_pad = str(uuid.uuid4())
 
             # make it a new one
             self.barcamp['_id'] = ObjectId()

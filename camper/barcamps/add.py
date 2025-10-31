@@ -17,22 +17,22 @@ class BarcampAddForm(BaseForm):
     #created_by          = String() # TODO: should be ref to user
 
     # base data
-    name                = TextField(u"Titel", [validators.Length(max=300), validators.Required()],
-                description = u'Jedes Barcamp braucht einen Titel. Beispiel: "Barcamp Aachen 2012", "JMStVCamp"',
+    name                = TextField("Titel", [validators.Length(max=300), validators.Required()],
+                description = 'Jedes Barcamp braucht einen Titel. Beispiel: "Barcamp Aachen 2012", "JMStVCamp"',
     )
 
     description         = WYSIWYGField(T("Description"), [validators.Required()],
                 description = T('please describe your barcamp here'),
     )
-    slug                = TextField(u"URL-Name", [validators.Required()],
-                description = u'Dies ist der Kurzname, der in der URL auftaucht. Er darf nur Buchstaben und Zahlen sowie die Zeichen _ und - enthalten. Beispiele wären "barcamp_aachen" oder "bcac"',
+    slug                = TextField("URL-Name", [validators.Required()],
+                description = 'Dies ist der Kurzname, der in der URL auftaucht. Er darf nur Buchstaben und Zahlen sowie die Zeichen _ und - enthalten. Beispiele wären "barcamp_aachen" oder "bcac"',
     )
-    hide_barcamp        = BooleanField(T('Hide Barcamp'), description=T(u'If enabled this will hide this barcamp from showing up in the front page and in search engines'))
-    preregistration     = BooleanField(T('Enable Pre-Registration'), description=T(u'If enabled users can only pre-register and an admin needs to put them on the participation list manually. Please make sure you also change the waiting list mail template as this will be sent when a user pre-registers.'))
-    send_email_to_admins= BooleanField(T('Enable notifications'), description=T(u'If enabled barcamp administrators will receive email notifications for new registrations, cancellations and new session proposals'))
-    hide_barcamp        = BooleanField(T('Hide Barcamp'), description=T(u'If enabled this will hide this barcamp from showing up in the front page and in search engines'))
-    start_date          = MyDateField(u"Start-Datum", [], default=None, format="%d.%m.%Y")
-    end_date            = MyDateField(u"End-Datum", [], default=None, format="%d.%m.%Y")
+    hide_barcamp        = BooleanField(T('Hide Barcamp'), description=T('If enabled this will hide this barcamp from showing up in the front page and in search engines'))
+    preregistration     = BooleanField(T('Enable Pre-Registration'), description=T('If enabled users can only pre-register and an admin needs to put them on the participation list manually. Please make sure you also change the waiting list mail template as this will be sent when a user pre-registers.'))
+    send_email_to_admins= BooleanField(T('Enable notifications'), description=T('If enabled barcamp administrators will receive email notifications for new registrations, cancellations and new session proposals'))
+    hide_barcamp        = BooleanField(T('Hide Barcamp'), description=T('If enabled this will hide this barcamp from showing up in the front page and in search engines'))
+    start_date          = MyDateField("Start-Datum", [], default=None, format="%d.%m.%Y")
+    end_date            = MyDateField("End-Datum", [], default=None, format="%d.%m.%Y")
 
     imprint             = WYSIWYGField(T("Imprint"), [validators.Required(), validators.Length(max=2000)], description=T("Please describe in detail who is responsible for this barcamp."))
     
@@ -56,7 +56,7 @@ class SetupView(BaseHandler):
 
     @logged_in()
     def get(self):
-        print self.request.form
+        print(self.request.form)
         return self.render()
 
 
@@ -98,16 +98,16 @@ class AddView(BaseHandler):
                 'country'   : f['location_country'],
             }
 
-            pid = unicode(uuid.uuid4())[:8]
+            pid = str(uuid.uuid4())[:8]
             pid = f['planning_pad'] = "%s_%s" %(f['slug'],pid)
             did = f['slug']
             if not self.config.testing:
                 try:
-                    self.config.etherpad.createPad(padID=pid, text=u"Planung")
-                    self.config.etherpad.createPad(padID=did, text=u"Dokumentation")
-                except Exception, e:
-                    print "problem creating a pad"
-                    print e
+                    self.config.etherpad.createPad(padID=pid, text="Planung")
+                    self.config.etherpad.createPad(padID=did, text="Dokumentation")
+                except Exception as e:
+                    print("problem creating a pad")
+                    print(e)
                     self.flash(self._("Attention: One or both of the etherpads exist already!"), category="warning")
                     pass
             f['documentation_pad'] = did

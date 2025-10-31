@@ -6,8 +6,8 @@ class CamperException(Exception):
         self.kw = kw
 
     def __repr__(self):
-        kwstring = ", ".join(["%s: %s" %item] for item in self.kw.items())
-        return u"""<%s: %s, (%s)>""" %(self.__class__.__name__, self.msg, kwstring)
+        kwstring = ", ".join(["%s: %s" %item] for item in list(self.kw.items()))
+        return """<%s: %s, (%s)>""" %(self.__class__.__name__, self.msg, kwstring)
 
 class BarcampNotFound(CamperException):
     """raised when a barcamp was not found"""

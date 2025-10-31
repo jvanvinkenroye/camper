@@ -1,6 +1,6 @@
 from mongogogo import *
 import datetime
-from HTMLParser import HTMLParser
+from html.parser import HTMLParser
 from mongogogo.schema import Filter
 import uuid
 
@@ -55,7 +55,7 @@ class UserFavs(Collection):
         }
         r = self.find_one(q)
         if not r:
-            q['_id'] = unicode(uuid.uuid4())
+            q['_id'] = str(uuid.uuid4())
             fav = UserFav(q)
             fav = self.put(fav)
             return True # it exists now

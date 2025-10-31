@@ -15,7 +15,7 @@ from camper import utils
 from camper.handlers.forms import WYSIWYGField
 
 class ParticipantCountForm(BaseForm):
-    size                = IntegerField(u"max. Teilnehmerzahl", [validators.Required()])
+    size                = IntegerField("max. Teilnehmerzahl", [validators.Required()])
 
 class BarcampEditForm(BaseForm):
     """form for adding a barcamp"""
@@ -30,9 +30,9 @@ class BarcampEditForm(BaseForm):
     slug                = TextField(T("slug / url name"), [validators.Required()],
                 description = T('this is the short name, which appears in the URL. It can only contain letters and numbers as well as the characters _ and -. Examples are "barcamp_aachen" or "bcac"'),
     )
-    hide_barcamp        = BooleanField(T('Hide Barcamp'), description=T(u'If enabled this will hide this barcamp from showing up in the front page and in search engines'))
-    preregistration     = BooleanField(T('Enable Pre-Registration'), description=T(u'If enabled users can only pre-register and an admin needs to put them on the participation list manually. Please make sure you also change the waiting list mail template as this will be sent when a user pre-registers.'))
-    send_email_to_admins= BooleanField(T('Enable notifications'), description=T(u'If enabled barcamp administrators will receive email notifications for new registrations, cancellations and new session proposals'))
+    hide_barcamp        = BooleanField(T('Hide Barcamp'), description=T('If enabled this will hide this barcamp from showing up in the front page and in search engines'))
+    preregistration     = BooleanField(T('Enable Pre-Registration'), description=T('If enabled users can only pre-register and an admin needs to put them on the participation list manually. Please make sure you also change the waiting list mail template as this will be sent when a user pre-registers.'))
+    send_email_to_admins= BooleanField(T('Enable notifications'), description=T('If enabled barcamp administrators will receive email notifications for new registrations, cancellations and new session proposals'))
 
     start_date          = DateField(T("start date"), [], format="%d.%m.%Y")
     end_date            = DateField(T("end date"), [], format="%d.%m.%Y")

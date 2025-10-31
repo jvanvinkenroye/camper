@@ -18,17 +18,17 @@ from camper.services import RegistrationService, RegistrationError
 
 class EventForm(BaseForm):
     """form for adding an event to a barcamp"""
-    name                = TextField(T(u"name of location"), [validators.Length(max=300), validators.Required()],
-                description = T(u'Title of this event, e.g. "Day 1" or "Party"'),
+    name                = TextField(T("name of location"), [validators.Length(max=300), validators.Required()],
+                description = T('Title of this event, e.g. "Day 1" or "Party"'),
     )
 
-    description                 = TextAreaField(T(u"Description"), [],
-                description = T(u'This is not the common barcamp description but should be specific about this event.'),
+    description                 = TextAreaField(T("Description"), [],
+                description = T('This is not the common barcamp description but should be specific about this event.'),
     )
-    date                        = MyDateField(T(u"date"), [validators.Required()], default=None, format="%d.%m.%Y", description="")
-    start_time                  = TextField(T(u"start time"), [validators.Required()], description="")
-    end_time                    = TextField(T(u"end time"), [validators.Required()], description="")
-    size                        = SelectField(T(u"max. number of participants"), [validators.Required()],
+    date                        = MyDateField(T("date"), [validators.Required()], default=None, format="%d.%m.%Y", description="")
+    start_time                  = TextField(T("start time"), [validators.Required()], description="")
+    end_time                    = TextField(T("end time"), [validators.Required()], description="")
+    size                        = SelectField(T("max. number of participants"), [validators.Required()],
                                         choices = [(str(n),str(n)) for n in range(1, 500)])
     
     own_location                = BooleanField(T("use different location"))
@@ -118,7 +118,7 @@ class EventsView(BarcampBaseHandler):
                 f['location']['lng'] = f['location_lng']
 
             # create and save the event object inside the barcamp
-            eid = f['_id'] = unicode(uuid.uuid4())
+            eid = f['_id'] = str(uuid.uuid4())
             event = db.Event(f)
             self.barcamp.events[eid] = event
             self.barcamp.save()
@@ -305,8 +305,8 @@ class EventParticipants(BarcampBaseHandler):
         reg = RegistrationService(self, user)
         try:
             status = reg.set_status(eid, status, force=True)
-        except RegistrationError, e:
-            print "a registration error occurred", e
+        except RegistrationError as e:
+            print("a registration error occurred", e)
             raise ProcessingError(str(e))
             return 
 

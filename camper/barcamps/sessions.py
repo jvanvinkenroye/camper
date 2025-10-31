@@ -8,7 +8,7 @@ from .base import BarcampBaseHandler, is_admin
 import werkzeug.exceptions
 import datetime
 import xlwt
-from cStringIO import StringIO
+from io import BytesIO
 
 from camper.services import MailService
 
@@ -30,16 +30,15 @@ class SessionList(BarcampBaseHandler):
 
         sessions = list(self.config.dbs.sessions.find({'barcamp_id' : str(barcamp_id)}))
 
-        def s(a,b):
-            if sort=="votes":
-                return cmp(a.vote_count, b.vote_count) if not sort_down else cmp(b.vote_count, a.vote_count)
-            elif sort=="title":
-                return cmp(a.title.lower(), b.title.lower()) if sort_down else cmp(b.title.lower(), a.title.lower())
-            elif sort=="date":
-                return cmp(a.created, b.created) if not sort_down else cmp(b.created, a.created)
-            return 0
+        if sort == "votes":
+            sort_key = lambda session: session.vote_count
+        elif sort == "title":
+            sort_key = lambda session: session.title.lower()
+        else:
+            sort = "date"
+            sort_key = lambda session: session.created
 
-        sessions.sort(s)
+        sessions.sort(key=sort_key, reverse=sort_down)
 
         form = SessionAddForm(self.request.form)
         if self.request.method == 'POST' and form.validate():
@@ -174,13 +173,13 @@ class SessionExport(BarcampBaseHandler):
         # data
         for session in sessions:
             c = 0
-            ws.write(i, 0, unicode(session.created.strftime("%d.%m.%Y")))
-            ws.write(i, 1, unicode(session.user.fullname))
-            ws.write(i, 2, unicode(session.title))
-            ws.write(i, 3, unicode(session.description))
-            ws.write(i, 4, unicode(session.vote_count))
+            ws.write(i, 0, str(session.created.strftime("%d.%m.%Y")))
+            ws.write(i, 1, str(session.user.fullname))
+            ws.write(i, 2, str(session.title))
+            ws.write(i, 3, str(session.description))
+            ws.write(i, 4, str(session.vote_count))
             i = i + 1
-        stream = StringIO()
+        stream = BytesIO()
         wb.save(stream)
         response = self.app.response_class(stream.getvalue(), content_type="application/excel")
         response.headers['Content-Disposition'] = 'attachment; filename="%s"' % filename

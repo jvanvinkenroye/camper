@@ -13,16 +13,16 @@ __all__=['AddView', 'EntryForm']
 
 class EntryForm(BaseForm):
     """form for adding an event to a barcamp"""
-    title       = TextField(T(u"Title"), [validators.Length(max=300), validators.Required()])
-    content     = WYSIWYGField(T(u"Content"), [])
+    title       = TextField(T("Title"), [validators.Length(max=300), validators.Required()])
+    content     = WYSIWYGField(T("Content"), [])
     seo_description     = TextField(T('Meta Description'), 
                         [validators.Length(max=160)],
                         description=T('The meta description is used for for search engines and often shows up in search results. It should be no more than 160 characters long.'))
-    published   = DateTimePickerField(T(u"Publishing Date"),
+    published   = DateTimePickerField(T("Publishing Date"),
                 default = None,
     )
-    image       = UploadField(T(u"Title image"))
-    gallery     = SelectField(T(u'Gallery to show on homepage'), default = -1)
+    image       = UploadField(T("Title image"))
+    gallery     = SelectField(T('Gallery to show on homepage'), default = -1)
 
 
 class AddView(BarcampBaseHandler):
@@ -47,7 +47,7 @@ class AddView(BarcampBaseHandler):
             f = form.data
             entry = db.BlogEntry(f)
             entry.created_by = self.user_id
-            if self.request.form.has_key("publish"):
+            if "publish" in self.request.form:
                 entry.workflow = "published"
             entry = self.config.dbs.blog.add(entry, barcamp = self.barcamp)
             self.flash(self._("The blog entry was created"), category="info")

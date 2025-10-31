@@ -2,7 +2,7 @@
 import starflyer
 from starflyer import redirect, AttributeMapper
 import functools
-import urllib
+from urllib.parse import quote
 import wtforms
 import userbase
 from xhtml2pdf import pisa
@@ -10,7 +10,7 @@ import werkzeug.exceptions
 import werkzeug.urls
 from sfext.babel import T
 from sfext.uploader import AssetNotFound
-from HTMLParser import HTMLParser
+from html.parser import HTMLParser
 from functools import partial
 import requests 
 import bson
@@ -18,7 +18,7 @@ from mongogogo import ObjectNotFound
 import jinja2
 import logbook
 import weasyprint
-import cStringIO
+import io
 from jinja2 import Template
 import bleach
 
@@ -88,13 +88,13 @@ class BarcampView(object):
     @property
     def logo(self):
         """show the logo tag"""
-        from app import textify
+        from .app import textify
         try:
             asset = self.app.module_map.uploader.get(self.barcamp.logo)
         except AssetNotFound:
             asset = None
         if not asset:
-            return u""
+            return ""
         v = asset.variants['logo_full']
         url = self.app.url_for("asset", asset_id = v._id, _full = True)
         alt = 'Logo '+self.barcamp.name# + " - " + textify(self.barcamp.seo_description)
@@ -116,7 +116,7 @@ class BarcampView(object):
             return None
         uf = self.app.url_for
         return dict(
-                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in asset.variants.items()]
+                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in list(asset.variants.items())]
         )
 
     def _get_image(self, asset_id):
@@ -125,7 +125,7 @@ class BarcampView(object):
             return self.app.module_map.uploader.get(asset_id)
         except AssetNotFound:
             return None
-        except Exception, e:
+        except Exception as e:
             return None
         return None
 
@@ -154,7 +154,7 @@ class BarcampView(object):
         except AssetNotFound:
             asset = None
         if not asset:
-            return u""
+            return ""
         v = asset.variants['medium_user']
         url = self.app.url_for("asset", asset_id = v._id)
         return """<a href="%s"><img src="%s" width="%s" height="%s"></a>""" %(
@@ -208,7 +208,7 @@ class BarcampView(object):
         """true if the logged in user is a barcamp admin"""
         if self.user is None:
             return False
-        if unicode(self.user._id) in self.barcamp.admins:
+        if str(self.user._id) in self.barcamp.admins:
             return True
         if self.user.is_admin:
             return True
@@ -219,7 +219,7 @@ class BarcampView(object):
         """true if the logged in user is a barcamp subscriber"""
         if self.user is None:
             return False
-        if unicode(self.user._id) in self.barcamp.subscribers:
+        if str(self.user._id) in self.barcamp.subscribers:
             return True
         return False
 
@@ -228,7 +228,7 @@ class BarcampView(object):
         """true if the logged in user is a barcamp participant"""
         if self.user is None:
             return False
-        if unicode(self.user._id) in self.barcamp.event.participants:
+        if str(self.user._id) in self.barcamp.event.participants:
             return True
         return False
 
@@ -237,7 +237,7 @@ class BarcampView(object):
         """true if the logged in user is on the barcamp waiting list"""
         if self.user is None:
             return False
-        if unicode(self.user._id) in self.barcamp.event.waiting_list:
+        if str(self.user._id) in self.barcamp.event.waiting_list:
             return True
         return False
 
@@ -297,10 +297,10 @@ class BarcampView(object):
             asset = self.app.module_map.uploader.get(self.barcamp.background_image)
         except AssetNotFound:
             return None
-        except Exception, e:
+        except Exception as e:
             return None
         return dict(
-                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in asset.variants.items()]
+                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in list(asset.variants.items())]
         )
 
     @property
@@ -311,10 +311,10 @@ class BarcampView(object):
             asset = self.app.module_map.uploader.get(self.barcamp.fb_image)
         except AssetNotFound:
             return None
-        except Exception, e:
+        except Exception as e:
             return None
         return dict(
-                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in asset.variants.items()]
+                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in list(asset.variants.items())]
         )
     
     def background_image(self, **kwargs):
@@ -324,7 +324,7 @@ class BarcampView(object):
         except AssetNotFound:
             asset = None
         if not asset:
-            return u""
+            return ""
         v = asset.variants['full']
         url = self.app.url_for("asset", asset_id = v._id)
         amap = html_params(**kwargs)
@@ -338,6 +338,7 @@ class MLStripper(HTMLParser):
     """html parser for stripping all tags from a string"""
 
     def __init__(self):
+        super().__init__()
         self.reset()
         self.fed = []
 
@@ -397,7 +398,7 @@ class is_admin(object):
                 return redirect(self.url_for("index"))
             if self.user.has_permission("admin"):
                 return method(self, *args, **kwargs)
-            if unicode(self.user._id) in self.barcamp.admins:
+            if str(self.user._id) in self.barcamp.admins:
                 return method(self, *args, **kwargs)
             self.flash(self._("You don't have the correct permissions to access this page."), category="error")
             return redirect(self.url_for("index"))
@@ -411,13 +412,13 @@ class is_participant(object):
         @functools.wraps(method)
         def wrapper(self, *args, **kwargs):
             if self.user is None:
-                self.flash(self._(u"you don't have the permission to access this page."), category="error")
+                self.flash(self._("you don't have the permission to access this page."), category="error")
                 return redirect(self.url_for("index"))
-            if unicode(self.user._id) in self.barcamp.admins:
+            if str(self.user._id) in self.barcamp.admins:
                 return method(self, *args, **kwargs)
             if self.user.has_permission("admin"):
                 return method(self, *args, **kwargs)
-            self.flash(self._(u"you don't have the permission to access this page."), category="error")
+            self.flash(self._("you don't have the permission to access this page."), category="error")
             return redirect(self.url_for("index"))
         return wrapper
 
@@ -429,10 +430,10 @@ class is_main_admin(object):
         @functools.wraps(method)
         def wrapper(self, *args, **kwargs):
             if self.user is None:
-                self.flash(self._(u"you don't have the permission to access this page."), category="error")
+                self.flash(self._("you don't have the permission to access this page."), category="error")
                 return redirect(self.url_for("index"))
             elif not self.user.has_permission("admin"):
-                self.flash(self._(u"you don't have the permission to access this page."), category="error")
+                self.flash(self._("you don't have the permission to access this page."), category="error")
                 return redirect(self.url_for("index"))
             return method(self, *args, **kwargs)
         return wrapper
@@ -471,7 +472,7 @@ class aspdf2(object):
         def wrapper(self, *args, **kwargs):
             html = method(self, *args, **kwargs)
 
-            out = cStringIO.StringIO()
+            out = io.BytesIO()
             pdf = weasyprint.HTML(string = html).write_pdf(target = out)
 
             response = self.app.response_class()
@@ -502,11 +503,11 @@ class BaseHandler(starflyer.Handler):
 
     selected_action = None
     wf_map = {
-        u'created'      : u"angelegt",
-        u'announced'    : u"angekündigt ",
-        u'open'         : u"Registrierung offen ",
-        u'running'      : u"findet statt",
-        u'closed'       : u"abgeschlossen",
+        'created'      : "angelegt",
+        'announced'    : "angekündigt ",
+        'open'         : "Registrierung offen ",
+        'running'      : "findet statt",
+        'closed'       : "abgeschlossen",
     }
 
     LOGGER = "general"  # default log channel
@@ -546,7 +547,7 @@ class BaseHandler(starflyer.Handler):
         if self.is_main_admin:
             return True
         if self.user is not None and self.barcamp is not None:
-            if unicode(self.user._id) in self.barcamp.admins:
+            if str(self.user._id) in self.barcamp.admins:
                 return True
         return False
 
@@ -615,7 +616,7 @@ class BaseHandler(starflyer.Handler):
         v = asset.variants[variant]
         url = self.app.url_for("asset", asset_id = v._id)
         s=""
-        for a,d in kw.items():
+        for a,d in list(kw.items()):
             s = s + '%s="%s" ' %(a,d)
         tag = """<img src="%s" width="%s" height="%s" %s>""" %(
             url,
@@ -667,8 +668,8 @@ class BaseHandler(starflyer.Handler):
     def retrieve_location(self, street, zip, city, country):
         """retrieve coords for a location based on the address etc. stored in ``f``"""
         
-        query = u"%s, %s, %s" %(street, city, country)
-        query = urllib.quote(query.encode("utf-8"))
+        query = "%s, %s, %s" %(street, city, country)
+        query = quote(query, encoding="utf-8")
 
         url = "https://api.mapbox.com/v4/geocode/mapbox.places/%s.json?access_token=%s" %(query, self.config.mapbox_access_token)
         response = requests.get(url)
@@ -678,8 +679,8 @@ class BaseHandler(starflyer.Handler):
         data = response.json()['features']
 
         if len(data)==0:
-            query = u"%s, %s" %(city, country)
-            query = urllib.quote(query.encode("utf-8"))
+            query = "%s, %s" %(city, country)
+            query = quote(query, encoding="utf-8")
 
             # trying again but only with city
             url = "https://api.mapbox.com/v4/geocode/mapbox_places/%s.json?access_token=%s" %(query, self.config.mapbox_access_token)

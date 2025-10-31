@@ -67,7 +67,7 @@ class AssetUploadView(BaseHandler):
             content_length = content_length,
             )
 
-        asset_id = unicode(asset._id)
+        asset_id = str(asset._id)
         rv = self.postprocess(asset_id, *args, **kwargs)
         if rv is not None:
             return rv

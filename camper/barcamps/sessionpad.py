@@ -21,7 +21,7 @@ class SessionPad(BarcampBaseHandler):
         confmap = dict([(room['id'], room.get('confurl','')) for room in rooms])
         
         found = False
-        for sid, session in sessionplan.items():
+        for sid, session in list(sessionplan.items()):
             if session.get('slug','') == session_slug:
                 found = True
                 break
@@ -37,9 +37,9 @@ class SessionPad(BarcampBaseHandler):
 
         if not self.config.testing:
             try:
-                self.config.etherpad.createPad(padID=pid, text=u"Planung")
-            except Exception, e:
-                print "error creating session pad for Planung", pid
+                self.config.etherpad.createPad(padID=pid, text="Planung")
+            except Exception as e:
+                print("error creating session pad for Planung", pid)
                 pass # guess it exists already
         session['pad'] = pid
         self.barcamp.events[eid] = event
@@ -75,8 +75,8 @@ class SessionPad(BarcampBaseHandler):
                 confurl = confurl,
                 fav_sessions = fav_sessions,
                 **self.barcamp)
-        except Exception, e:
-            print e
+        except Exception as e:
+            print(e)
         return self.render(
             session = session,
             confurl = confurl,

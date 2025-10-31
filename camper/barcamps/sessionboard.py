@@ -13,10 +13,10 @@ from .base import BarcampBaseHandler
 
 class RoomForm(BaseForm):
     """form for adding a new room"""
-    name                = TextField(T(u"Name"), [validators.Length(max=300), validators.Required()])
-    capacity            = IntegerField(T(u"Capacity"), [validators.NumberRange(min=1), validators.Required()])
-    confurl             = TextField(T(u"Video conference URL"), [validators.Length(max=300)])
-    description         = TextAreaField(T(u"Description"), [validators.Length(max=200)])
+    name                = TextField(T("Name"), [validators.Length(max=300), validators.Required()])
+    capacity            = IntegerField(T("Capacity"), [validators.NumberRange(min=1), validators.Required()])
+    confurl             = TextField(T("Video conference URL"), [validators.Length(max=300)])
+    description         = TextAreaField(T("Description"), [validators.Length(max=200)])
 
 
 class SessionBoard(BarcampBaseHandler):

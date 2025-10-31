@@ -8,7 +8,7 @@ from camper.handlers.forms import *
 from .base import BarcampBaseHandler, is_admin
 import werkzeug.exceptions
 import datetime
-from base import GalleryView
+from .base import GalleryView
 from sfext.babel import T
 from camper.db.galleries import Image
 import os, copy
@@ -20,7 +20,7 @@ class ImageGalleryForm(BaseForm):
 
 class ImageForm(BaseForm):
     """form for adding a new image to an image gallery"""
-    image       = UploadField(T(u"New Image"), autosubmit = True)
+    image       = UploadField(T("New Image"), autosubmit = True)
 
 class ImageDetailForm(BaseForm):
     """form for image details"""

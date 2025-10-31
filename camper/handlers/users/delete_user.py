@@ -14,7 +14,7 @@ __all__ = ['DeleteView']
 
 class EMailForm(BaseForm):
     """form for asking for email to confirm deletion"""
-    email         = TextField(T(u"E-Mail address"), [validators.Length(max=200), validators.Email(), validators.Required()])
+    email         = TextField(T("E-Mail address"), [validators.Length(max=200), validators.Email(), validators.Required()])
 
 
 class DeleteView(BaseHandler):

@@ -4,32 +4,32 @@ import datetime
     
 def test_add_page_to_slot_and_create_it_for_homepage(pages):
     page = Page(
-        title = u"Test Page 1",
-        menu_title = u"TP 1",
-        slug = u"test_page_1",
-        content = u"Hello",
+        title = "Test Page 1",
+        menu_title = "TP 1",
+        slug = "test_page_1",
+        content = "Hello",
         )
 
     pages.add_to_slot("slot1", page)
     p = list(pages.for_slot("slot1"))
     assert len(p) == 1
-    assert p[0].title == u"Test Page 1"
+    assert p[0].title == "Test Page 1"
     assert p[0].index == 0
     assert p[0].slot == "slot1"
 
 def test_add_multiple_pages_for_one_slot_on_homepage(pages):
     page1 = Page(
-        title = u"Test Page 1",
-        menu_title = u"TP 1",
-        slug = u"test_page_1",
-        content = u"Hello 1",
+        title = "Test Page 1",
+        menu_title = "TP 1",
+        slug = "test_page_1",
+        content = "Hello 1",
         )
 
     page2 = Page(
-        title = u"Test Page 2",
-        menu_title = u"TP 2",
-        slug = u"test_page_2",
-        content = u"Hello 2",
+        title = "Test Page 2",
+        menu_title = "TP 2",
+        slug = "test_page_2",
+        content = "Hello 2",
         )
 
     pages.add_to_slot("slot1", page1)
@@ -37,27 +37,27 @@ def test_add_multiple_pages_for_one_slot_on_homepage(pages):
 
     p = list(pages.for_slot("slot1"))    
     assert len(p) == 2
-    assert p[0].title == u"Test Page 1"
+    assert p[0].title == "Test Page 1"
     assert p[0].index == 0
     assert p[0].slot == "slot1"
 
-    assert p[1].title == u"Test Page 2"
+    assert p[1].title == "Test Page 2"
     assert p[1].index == 1
     assert p[1].slot == "slot1"
 
 def test_reorder_pages_for_one_slot_on_homepage(pages):
     page1 = Page(
-        title = u"Test Page 1",
-        menu_title = u"TP 1",
-        slug = u"test_page_1",
-        content = u"Hello 1",
+        title = "Test Page 1",
+        menu_title = "TP 1",
+        slug = "test_page_1",
+        content = "Hello 1",
         )
 
     page2 = Page(
-        title = u"Test Page 2",
-        menu_title = u"TP 2",
-        slug = u"test_page_2",
-        content = u"Hello 2",
+        title = "Test Page 2",
+        menu_title = "TP 2",
+        slug = "test_page_2",
+        content = "Hello 2",
         )
 
     pages.add_to_slot("slot1", page1)
@@ -67,27 +67,27 @@ def test_reorder_pages_for_one_slot_on_homepage(pages):
 
     p = list(pages.for_slot("slot1"))
     assert len(p) == 2
-    assert p[1].title == u"Test Page 1"
+    assert p[1].title == "Test Page 1"
     assert p[1].index == 1
     assert p[1].slot == "slot1"
 
-    assert p[0].title == u"Test Page 2"
+    assert p[0].title == "Test Page 2"
     assert p[0].index == 0
     assert p[0].slot == "slot1"
 
 def test_remove_page_for_homepage(pages):
     page1 = Page(
-        title = u"Test Page 1",
-        menu_title = u"TP 1",
-        slug = u"test_page_1",
-        content = u"Hello 1",
+        title = "Test Page 1",
+        menu_title = "TP 1",
+        slug = "test_page_1",
+        content = "Hello 1",
         )
 
     page2 = Page(
-        title = u"Test Page 2",
-        menu_title = u"TP 2",
-        slug = u"test_page_2",
-        content = u"Hello 2",
+        title = "Test Page 2",
+        menu_title = "TP 2",
+        slug = "test_page_2",
+        content = "Hello 2",
         )
 
     pages.add_to_slot("slot1", page1)
@@ -97,7 +97,7 @@ def test_remove_page_for_homepage(pages):
 
     p = list(pages.for_slot("slot1"))
     assert len(p) == 1
-    assert p[0].title == u"Test Page 1"
+    assert p[0].title == "Test Page 1"
     assert p[0].index == 0
     assert p[0].slot == "slot1"
 
@@ -121,17 +121,17 @@ def test_add_with_barcamps(pages, barcamps):
     barcamp2 = barcamps.save(barcamp2)
 
     page1 = Page(
-        title = u"Test Page for BC 1",
-        menu_title = u"BC TP 1",
-        slug = u"test_page_1",
-        content = u"Hello 1 for BC 1",
+        title = "Test Page for BC 1",
+        menu_title = "BC TP 1",
+        slug = "test_page_1",
+        content = "Hello 1 for BC 1",
     )
 
     page2 = Page(
-        title = u"Test Page 2 for BC 2",
-        menu_title = u"BC TP 2",
-        slug = u"test_page_2",
-        content = u"Hello 2 for BC 2",
+        title = "Test Page 2 for BC 2",
+        menu_title = "BC TP 2",
+        slug = "test_page_2",
+        content = "Hello 2 for BC 2",
     )
 
     pages.add_to_slot("slot1", page1, barcamp = barcamp1)
@@ -142,10 +142,10 @@ def test_add_with_barcamps(pages, barcamps):
 
     p = list(pages.for_slot("slot1", barcamp = barcamp1))
     assert len(p) == 1
-    assert p[0].title == u"Test Page for BC 1"
+    assert p[0].title == "Test Page for BC 1"
 
     p = list(pages.for_slot("slot1", barcamp = barcamp2))
     assert len(p) == 1
-    assert p[0].title == u"Test Page 2 for BC 2"
+    assert p[0].title == "Test Page 2 for BC 2"
         
 

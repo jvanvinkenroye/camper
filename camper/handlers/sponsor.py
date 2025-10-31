@@ -5,14 +5,14 @@ from sfext.babel import T
 
 class ContactForm(BaseForm):
     """form for contacting regarding barcamp sponsorship"""
-    name                = TextField(T(u"Your Name"), [validators.Length(max=300), validators.Required()],)
-    email               = TextField(T(u"Your E-Mail address"), [validators.Email(), validators.Length(max=300), validators.Required()],
-                            description=T(u'please enter your email address so we can contact you')
+    name                = TextField(T("Your Name"), [validators.Length(max=300), validators.Required()],)
+    email               = TextField(T("Your E-Mail address"), [validators.Email(), validators.Length(max=300), validators.Required()],
+                            description=T('please enter your email address so we can contact you')
     )
-    title               = TextField(T(u"Name of the proposed youth barcamp"), [validators.Length(max=300), validators.Required()],)
-    date                = TextField(T(u"Planned date of barcamp"), [validators.Length(max=300), validators.Required()],)
-    reason              = TextAreaField(T(u"Reason for sponsorship"), [validators.Required()],
-                        description = T(u'please describe your barcamp here esp. in regards of youth participation'),
+    title               = TextField(T("Name of the proposed youth barcamp"), [validators.Length(max=300), validators.Required()],)
+    date                = TextField(T("Planned date of barcamp"), [validators.Length(max=300), validators.Required()],)
+    reason              = TextAreaField(T("Reason for sponsorship"), [validators.Required()],
+                        description = T('please describe your barcamp here esp. in regards of youth participation'),
     )
 
 class SponsorContactView(BaseHandler):
@@ -32,7 +32,7 @@ class SponsorContactView(BaseHandler):
                 payload = self.render_lang("emails/new_sponsorship.txt", **f)
                 subject = self._("camper: new barcamp sponsorshop requested")
                 mailer.mail(send_to, subject, payload)
-                self.flash(self._(u"your sponsorship request has been sent and we will come back to you shortly."))
+                self.flash(self._("your sponsorship request has been sent and we will come back to you shortly."))
                 url = self.url_for("index")
                 return redirect(url)
         return self.render(form = form, slug = None)

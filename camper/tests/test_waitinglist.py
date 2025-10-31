@@ -1,4 +1,4 @@
-from conftest import create_user
+from .conftest import create_user
 from camper import *
 import pytest
 
@@ -8,7 +8,7 @@ def test_subscribe_user(barcamp, app):
     barcamp.subscribe(user)
 
     bc = app.get_barcamp("test")
-    assert unicode(user._id) in bc.subscribers
+    assert str(user._id) in bc.subscribers
 
 
 def test_register_user_duplicate(barcamp, app):
@@ -21,7 +21,7 @@ def test_register_user_duplicate(barcamp, app):
     barcamp.save()
 
     bc = app.get_barcamp("test")
-    assert unicode(user._id) in bc.event.participants
+    assert str(user._id) in bc.event.participants
     assert len(bc.event.participants) == 1
     
 def test_register_users_until_waitinglist(barcamp, app):
@@ -30,7 +30,7 @@ def test_register_users_until_waitinglist(barcamp, app):
     event = barcamp.event
     for i in range(1,6):
         user = create_user(app, "user1")
-        users.append(unicode(user._id))
+        users.append(str(user._id))
         event.add_participant(user)
 
     user = create_user(app, "user1")
@@ -38,8 +38,8 @@ def test_register_users_until_waitinglist(barcamp, app):
     barcamp.save()
 
     bc = app.get_barcamp("test")
-    assert unicode(user._id) not in bc.event.participants
-    assert unicode(user._id) in bc.event.waiting_list
+    assert str(user._id) not in bc.event.participants
+    assert str(user._id) in bc.event.waiting_list
     assert len(bc.event.participants) == 5
     assert len(bc.event.waiting_list) == 1
     

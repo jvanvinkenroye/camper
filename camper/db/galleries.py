@@ -35,7 +35,7 @@ class Image(Record):
     schema = ImageSchema()
 
     default_values = {
-        '_id'           : lambda : unicode(uuid.uuid4()),
+        '_id'           : lambda : str(uuid.uuid4()),
         'title'         : '',
         'alt'           : '',
         'description'   : '',
@@ -108,13 +108,13 @@ class ImageGalleries(Collection):
         :returns: list of blog entries sorted according to arguments
 
         """
-        q = {'barcamp' : unicode(barcamp._id) }
+        q = {'barcamp' : str(barcamp._id) }
         return self.find(q)
 
     def add(self, gallery, barcamp = None):
         """adds a new blog entry"""
         if barcamp is not None:
-            gallery.barcamp = unicode(barcamp._id)
+            gallery.barcamp = str(barcamp._id)
         else:
             raise ValueError, "you need to provide a barcamp"
         return self.put(gallery)

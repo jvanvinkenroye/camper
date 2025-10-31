@@ -56,7 +56,7 @@ class MailService(object):
         barcamp = self.barcamp
         new_user = self.user # active user
         for admin in self.barcamp.admin_users:
-            print admin
+            print(admin)
             send_tos = [admin.email]
             kwargs = dict(
                 new_user = new_user,

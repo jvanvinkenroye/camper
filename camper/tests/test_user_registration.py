@@ -2,7 +2,7 @@
 
 import pytest
 import re
-from conftest import lre_string
+from .conftest import lre_string
 import urlparse
 
 # this is an integration suite
@@ -20,7 +20,7 @@ def test_user_registration_full(app, client):
     resp = client.post("/users/register", data = post_data)
     assert "please check your email" in str(app.last_handler.session['_flashes'])
     link = re.search(lre_string, mail.last_msg_txt).groups()[0]
-    assert u'Deinen Account zu aktivieren' in mail.last_msg_txt
+    assert 'Deinen Account zu aktivieren' in mail.last_msg_txt
     parts = urlparse.urlsplit(link)
     url = "%s?%s" %(parts.path, parts.query)
     resp = client.get(url)

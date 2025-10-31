@@ -22,7 +22,7 @@ class RegDataChanger(ScriptBase):
         slug = data['slug']
         barcamp = self.app.config.dbs.barcamps.by_slug(slug)
         if barcamp is None:
-            print "the slug %s could not be found" %slug
+            print("the slug %s could not be found" %slug)
             return
 
         # create a map of all the names and the new uids
@@ -30,7 +30,7 @@ class RegDataChanger(ScriptBase):
         new_form = []
         for f in barcamp.registration_form:
             # change and store the name
-            uid = unicode(uuid.uuid4())
+            uid = str(uuid.uuid4())
             names[f['name']] = uid
             f['name'] = uid
             new_form.append(f)
@@ -38,17 +38,17 @@ class RegDataChanger(ScriptBase):
             
         # reprocess the registration data
         pprint.pprint(barcamp.registration_data)
-        for eid, entry in barcamp.registration_data.items():
-            for k in entry.keys():
+        for eid, entry in list(barcamp.registration_data.items()):
+            for k in list(entry.keys()):
                 if k in names:
                     #print "success", k, names[k]
                     uid = names[k]
                     # just copy it
                     entry[uid] = entry[k]
                 barcamp.registration_data[eid] = entry
-        print "---"
+        print("---")
         pprint.pprint(barcamp.registration_data)
-        print "..."
+        print("...")
         pprint.pprint(barcamp.registration_form)
         barcamp.save()
         

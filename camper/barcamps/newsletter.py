@@ -69,7 +69,7 @@ class NewsletterEditView(BarcampBaseHandler):
             if replyto != "":
                 headers['Reply-To'] = replyto.encode("utf8")
             if st=="test":
-                if f['testmail'] != u'':
+                if f['testmail'] != '':
                     # send newsletter to test mail address
                     mailer.mail(f['testmail'], f['subject'], f['body'], from_addr="noreply@barcamps.eu", from_name=barcamp_name, headers = headers)
                     self.flash("Newsletter Test-E-Mail versandt", category="info")

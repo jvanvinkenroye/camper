@@ -6,7 +6,6 @@ from wtforms import *
 from camper.handlers.forms import *
 import werkzeug.exceptions
 import xlwt
-from cStringIO import StringIO
 import datetime
 from camper.services import TicketService
 
@@ -19,7 +18,7 @@ class Events(BarcampBaseHandler):
     @ensure_barcamp()
     def get(self, slug = None):
         """show the event list"""
-        uid = unicode(self.user._id) if self.logged_in else None
+        uid = str(self.user._id) if self.logged_in else None
         
         form_data = self.barcamp.registration_data.get(uid,{})
         has_form_data = len(form_data) # we need to at least have one key
@@ -52,10 +51,7 @@ class Events(BarcampBaseHandler):
 
             participants = [ub.get_user_by_id(uid) for uid in set(user_ids) if uid in optin_users]
 
-        def s(a,b):
-            return cmp(a['fullname'].lower(), b['fullname'].lower())
-
-        participants.sort(s)
+        participants.sort(key=lambda person: person['fullname'].lower())
 
         
         out = self.render(
@@ -97,7 +93,7 @@ class Event(BarcampBaseHandler):
         participants = [ub.get_user_by_id(uid) for uid in e.participants if uid in optin_users]
         
         if self.logged_in:
-            uid = unicode(self.user._id)
+            uid = str(self.user._id)
         else:
             uid = None
         active_tab = self.request.args.get("at", "participants")
@@ -122,7 +118,7 @@ class Event(BarcampBaseHandler):
             timeslots = e.timeslots,
             fav_sessions = fav_sessions,
             has_form = len(self.barcamp.registration_form) != 0,
-            has_form_data = self.barcamp.registration_data.has_key(uid),
+            has_form_data = uid in self.barcamp.registration_data,
             form_data = self.barcamp.registration_data.get(uid,{}),
             **self.barcamp)
 

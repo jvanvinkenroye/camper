@@ -19,26 +19,26 @@ class MultiCheckboxField(SelectMultipleField):
 class TicketConfigurationForm(BaseForm):
     """form for configuring the tickets"""
     ticketmode_enabled  = BooleanField(T('Enable Ticketing'), 
-            description=T(u"if you enable ticketing the normal registration process per event is replaced by acquiring tickets you define here"))
+            description=T("if you enable ticketing the normal registration process per event is replaced by acquiring tickets you define here"))
     paid_tickets        = BooleanField(T('Paid Tickets'), 
-            description=T(u"Enable this option if you want to charge money for tickets. Please be aware though that barcamptools will not perform any payment processing. You have to do this yourself. You also need a proper imprint and contact email before you can enable this option."))
+            description=T("Enable this option if you want to charge money for tickets. Please be aware though that barcamptools will not perform any payment processing. You have to do this yourself. You also need a proper imprint and contact email before you can enable this option."))
     preregistration     = BooleanField(T('Enable Pre-Registration'), 
-            description=T(u'If enabled an administrator needs to confirm the ticket transaction. If you use paid tickets this is always active because you have to check the payments yourself.'))            
+            description=T('If enabled an administrator needs to confirm the ticket transaction. If you use paid tickets this is always active because you have to check the payments yourself.'))            
     max_participants    = IntegerField(T('Maximum number of participants'), [validators.optional()],
-            description=T(u"You can define a maximum number if participants over all tickets here. If this amount is reached, no further tickets can be obtained."))
+            description=T("You can define a maximum number if participants over all tickets here. If this amount is reached, no further tickets can be obtained."))
 
 
 
 class TicketClassForm(BaseForm):
     """form for adding a new ticket class"""
-    name                = TextField(T(u"Name of the ticket"), [validators.Length(max=300), validators.Required()])
-    description         = TextAreaField(T(u"Description"), [validators.Length(max=10000)],
-                description = T(u'Please describe here what you get for obtaining one of these tickets'),
+    name                = TextField(T("Name of the ticket"), [validators.Length(max=300), validators.Required()])
+    description         = TextAreaField(T("Description"), [validators.Length(max=10000)],
+                description = T('Please describe here what you get for obtaining one of these tickets'),
     )
-    size                = SelectField(T(u"maximum tickets available"), [validators.Required()], 
+    size                = SelectField(T("maximum tickets available"), [validators.Required()], 
                                         choices = [(str(n),str(n)) for n in range(1, 500)])
-    events              = MultiCheckboxField(T(u'Events'), description=T(u'Please select the events you can attend with this ticket'))
-    price               = TextField(T(u"Price"), [validators.Length(max=10)])
+    events              = MultiCheckboxField(T('Events'), description=T('Please select the events you can attend with this ticket'))
+    price               = TextField(T("Price"), [validators.Length(max=10)])
     
     start_date          = DateField(T("start date"), [], format="%d.%m.%Y")
     end_date            = DateField(T("end date"), [], format="%d.%m.%Y")
@@ -78,7 +78,7 @@ class TicketEditor(BarcampBaseHandler):
         add_form.events.choices = [(e._id, e.name) for e in self.barcamp.eventlist]
         if add_form.validate():
             f = add_form.data
-            f['_id'] = unicode(uuid.uuid4())
+            f['_id'] = str(uuid.uuid4())
             self.barcamp.ticket_classes.append(f)
             self.barcamp.put()
             self.log.trace("created new ticket class", cls = f)

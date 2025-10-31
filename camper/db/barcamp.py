@@ -12,7 +12,7 @@ import pymongo
 from mongogogo import *
 from bson.code import Code
 
-from tickets import *
+from .tickets import *
 
 # initialize the embed provider with some max values
 embedder = embeddify.Embedder(config = {'width' : 1200, 'height' : 1200 })
@@ -39,7 +39,7 @@ class BaseError(Exception):
 class WorkflowError(BaseError):
     """error in workflow e.g. transition not allowed"""
 
-    def __init__(self, msg = u"Transition nicht erlaubt" , old_state = None, new_state = None):
+    def __init__(self, msg = "Transition nicht erlaubt" , old_state = None, new_state = None):
         """initialize the error with a message"""
         self.msg = msg
         self.old_state = old_state
@@ -221,7 +221,7 @@ class Event(Record):
         :returns: nothing which means everthing went ok. Don't forget to save the barcamp
             afterwards
         """
-        uid = unicode(user._id)
+        uid = str(user._id)
         if uid in self.participants:
             return
 
@@ -544,17 +544,14 @@ class Barcamp(Record):
     @property
     def eventlist(self):
         """return the events as a list sorted by date"""
-        events = self.events.values()
-        def s(a,b):
-            d = cmp(a['date'], b['date'])
-            if d==0:
-                tpa = a['start_time'].split(":") + ['00']
-                ta = int(tpa[0])*60 + int(tpa[1])
-                tpb = b['start_time'].split(":") + ['00']
-                tb = int(tpb[0])*60 + int(tpb[1])
-                return cmp(ta,tb)
-            return d
-        events.sort(s)
+        events = list(self.events.values())
+
+        def _event_sort_key(event):
+            time_parts = event['start_time'].split(":") + ['00']
+            minutes = int(time_parts[0]) * 60 + int(time_parts[1])
+            return event['date'], minutes
+
+        events.sort(key=_event_sort_key)
         events = [Event(e, _barcamp = self) for e in events]
         return events
 
@@ -699,21 +696,21 @@ class Barcamp(Record):
 
     def add_admin(self, user):
         """add a new admin to the invited admins list"""
-        self.admins.append(unicode(user._id))
+        self.admins.append(str(user._id))
 
     def remove_admin_by_id(self, user_id):
         """remove an admin from the list of admins but only if the list is not empty then and the
         creator of the barcamp is still on it."""
         if len(self.admins)<2:
             return
-        self.admins.remove(unicode(user_id))
+        self.admins.remove(str(user_id))
 
     def activate_admin(self, user):
         """activate an admin by moving from the invited to the actual list"""
         if user._id in self.invited_admins:
             self.invited_admins.remove(user._id)
             if user._id not in self.admins:
-                self.admins.append(unicode(user._id))
+                self.admins.append(str(user._id))
 
     @property
     def admin_users(self):
@@ -749,7 +746,7 @@ class Barcamp(Record):
         """add an event"""
 
         if event.get("_id", None) is None:
-            eid = event['_id'] = unicode(uuid.uuid4())
+            eid = event['_id'] = str(uuid.uuid4())
         else:
             eid = event['_id']
         self.events[eid] = event
@@ -769,14 +766,14 @@ class Barcamp(Record):
 
     def subscribe(self, user):
         """subscribe a user to the barcamp"""
-        uid = unicode(user._id)
+        uid = str(user._id)
         if uid not in self.subscribers:
             self.subscribers.append(uid)
         self.put()
 
     def unsubscribe(self, user):
         """unsubscribe a user from the barcamp"""
-        uid = unicode(user._id)
+        uid = str(user._id)
         if uid in self.subscribers:
             self.subscribers.remove(uid)
         self.put()
@@ -792,7 +789,7 @@ class Barcamp(Record):
         """
 
         self.newsletter_reply_to2 = email_address
-        self.newsletter_rt_code = unicode(uuid.uuid4())
+        self.newsletter_rt_code = str(uuid.uuid4())
         return self.newsletter_rt_code
 
 
@@ -903,7 +900,7 @@ class Barcamps(Collection):
 
             if 'sessions' in tt:
                 sessions = {}
-                for idx, session in tt['sessions'].items():
+                for idx, session in list(tt['sessions'].items()):
                     if idx in all_idxs:
                         sessions[idx] = session
                 event['timetable']['sessions'] = sessions
@@ -915,16 +912,16 @@ class Barcamps(Collection):
             sessions = event.get('timetable', {}).get('sessions', {})
 
             # dict with all session slugs and their id except the new ones
-            all_slugs = dict([(s['slug'], s['sid']) for s in sessions.values() if s['slug'] is not None])
+            all_slugs = dict([(s['slug'], s['sid']) for s in list(sessions.values()) if s['slug'] is not None])
             
-            for session_idx, session in sessions.items():
+            for session_idx, session in list(sessions.items()):
 
                 # compute sid if missing
                 if session.get("sid", None) is None:
-                    session['sid'] = unicode(uuid.uuid4())
+                    session['sid'] = str(uuid.uuid4())
 
                 # compute slug if missing
-                slugify = UniqueSlugify(separator='_', uids = all_slugs.keys(), max_length = 50, to_lower = True)
+                slugify = UniqueSlugify(separator='_', uids = list(all_slugs.keys()), max_length = 50, to_lower = True)
                 orig_slug = session.get("slug", None)
 
                 # we need a new slug if a) the slug is None (new) or 

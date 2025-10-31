@@ -7,7 +7,6 @@ from camper.handlers.forms import *
 import werkzeug.exceptions
 import xlwt
 import random
-from cStringIO import StringIO
 import datetime
 
 from camper.services import RegistrationService, RegistrationError
@@ -76,7 +75,7 @@ class RegistrationWizard(BarcampBaseHandler):
 
         # retrieve existing data if user is logged in
         if self.logged_in:
-            uid = unicode(self.user._id)
+            uid = str(self.user._id)
             form_data = self.barcamp.registration_data.get(uid, {})
         else:
             form_data = {}
@@ -108,21 +107,21 @@ class RegistrationWizard(BarcampBaseHandler):
         captcha_ist = self.request.form['captcha-numbars'].strip()
 
         if captcha_soll != captcha_ist:
-            print "Captcha Fehler"
+            print("Captcha Fehler")
             raise ProcessingError("Leider stimmt die Eingabe nicht. ")
 
         if not self.logged_in and not userform.validate():
-            print "user is not logged in and userform does not validate"
+            print("user is not logged in and userform does not validate")
             raise ProcessingError("user is not logged in and userform does not validate")
 
         if not regform.validate():
-            print "registration form does not validate"
+            print("registration form does not validate")
             raise ProcessingError("registration form does not validate")
         
         # do we have events? If not then this is not valid
         eids = self.request.form.getlist("_bcevents")
         if not eids:
-            print "no events selected"
+            print("no events selected")
             raise ProcessingError("no events selected")
 
 
@@ -136,11 +135,11 @@ class RegistrationWizard(BarcampBaseHandler):
 
             # double opt in should be done already, we only have to remember
             # to tell the user after registration
-            uid = unicode(user._id)
+            uid = str(user._id)
             self.log.debug("created new user", uid=uid)
 
         else:
-            uid = unicode(self.user._id)
+            uid = str(self.user._id)
 
 
         # store registration details
@@ -154,9 +153,9 @@ class RegistrationWizard(BarcampBaseHandler):
                 event = self.barcamp.get_event(eid)
                 try:
                     reg.set_status(eid, "going")
-                except RegistrationError, e:
+                except RegistrationError as e:
                     self.log.exception("a registration error occurred")
-                    print "unknown registration error"
+                    print("unknown registration error")
                     raise ProcessingError(str(e))
                     return 
         else:
@@ -190,9 +189,9 @@ class RegistrationWizard(BarcampBaseHandler):
                 # only process data if the barcamps is active. Otherwise do nothing and it's a honeypot.
                 if self.barcamp.registration_active:
                     self.process_post_data()
-            except ProcessingError, e:
+            except ProcessingError as e:
                 self.flash(self._("Unfortunately an error occurred when trying to register you. Please try again or contact the barcamptools administrator."), category="danger")
-                print "error on processing post data", e
+                print("error on processing post data", e)
             else:
                 if self.logged_in:
                     self.flash(self._("You have been successfully registered. Please check your email."), category="success")

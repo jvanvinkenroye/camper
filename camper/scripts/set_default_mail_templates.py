@@ -16,7 +16,7 @@ class SetDefaultMailTemplates(ScriptBase):
     def __call__(self):
         barcamps = self.app.config.dbs.db.barcamps.find()
         for barcamp in barcamps:
-            if not barcamp.has_key('mail_templates'):
+            if 'mail_templates' not in barcamp:
                 # create default mail templates
                 url = self.app.url_for("barcamps.index", slug = barcamp['slug'], _full=True)
                 templates = {}
@@ -39,7 +39,7 @@ class SetDefaultMailTemplates(ScriptBase):
 
     def _(self, s):
         translations = self.app.module_map['babel'].catalogs.get(str(self.locale), support.Translations.load())
-        return translations.ugettext(unicode(s))
+        return translations.ugettext(str(s))
 
 
 def set_templates():

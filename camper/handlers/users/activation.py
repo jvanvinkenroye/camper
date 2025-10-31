@@ -49,7 +49,7 @@ class ActivationHandler(BaseHandler):
                             for tc_id in user.registered_for.get('tickets', []):
                                 try:
                                     status = ticketservice.register(tc_id, new_user = user)
-                                except TicketError, e:
+                                except TicketError as e:
                                     self.log.error("an exception when registering a ticket occurred", error_msg = e.msg)
                                     failed = True
 
@@ -59,7 +59,7 @@ class ActivationHandler(BaseHandler):
                                 event = barcamp.get_event(eid)
                                 try:
                                     reg.set_status(eid, "going")
-                                except RegistrationError, e:
+                                except RegistrationError as e:
                                     failed = True
                         if failed:
                             self.flash(self._("We could not register you for all selected events. Please check your email and the events page"), category="warning")

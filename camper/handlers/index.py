@@ -106,7 +106,7 @@ class LoginSuccess(IndexView):
         """render the login success view"""
 
         # do we have a came_from situation? only process when coming via login
-        if self.session.has_key("came_from"):
+        if "came_from" in self.session:
             url = self.session['came_from']
             del self.session['came_from']
     

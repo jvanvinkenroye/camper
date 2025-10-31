@@ -13,9 +13,9 @@ from camper.handlers.forms import *
 class SponsorForm(BaseForm):
     """form for adding a new sponsor"""
     # base data
-    name                = TextField(T(u"Name of sponsor"), [validators.Length(max=300), validators.Required()])
-    url                 = TextField(T(u"URL of sponsor website"), [validators.URL(), validators.Required()])
-    image               = UploadField(T(u"Sponsor Logo"))
+    name                = TextField(T("Name of sponsor"), [validators.Length(max=300), validators.Required()])
+    url                 = TextField(T("URL of sponsor website"), [validators.URL(), validators.Required()])
+    image               = UploadField(T("Sponsor Logo"))
 
 class SponsorsView(BarcampBaseHandler):
     """shows the lists of subscribers, participants, waiting list"""

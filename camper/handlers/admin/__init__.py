@@ -1,2 +1,2 @@
-import index
-import pages
+from . import index
+from . import pages
