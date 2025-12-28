@@ -58,7 +58,7 @@ class AddView(BarcampBaseHandler):
                 url = self.url_for("page", page_slug = slug)
             return redirect(url)
         else:
-            print form.errors
+            print(form.errors)
         return self.render(form = form)
 
     post = get

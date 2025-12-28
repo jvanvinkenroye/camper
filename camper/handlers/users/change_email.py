@@ -14,7 +14,7 @@ __all__ = ['EMailEditView']
 class EMailForm(BaseForm):
     """form for adding a barcamp"""
     user_id       = HiddenField()
-    email         = TextField(T(u"E-Mail address"), [validators.Length(max=200), validators.Email(), validators.Required()])
+    email         = TextField(T("E-Mail address"), [validators.Length(max=200), validators.Email(), validators.Required()])
     
     def validate_email(form, field):
         if form.app.module_map.userbase.users.find({'email' : field.data, '_id' : {'$ne': ObjectId(form.data['user_id'])}}).count() > 0:

@@ -79,7 +79,7 @@ class CamperUser(User):
     @property
     def user_id(self):
         """return the user id as string"""
-        return unicode(self._id)
+        return str(self._id)
 
     def set_new_email(self, email_address):
         """set up a new email address for the user
@@ -92,7 +92,7 @@ class CamperUser(User):
 
         self.new_email = email_address
         self.new_email_date = datetime.datetime.now()
-        self.new_email_code = unicode(uuid.uuid4())
+        self.new_email_code = str(uuid.uuid4())
         return self.new_email_code
 
     def verify_email_code(self, code):
@@ -131,9 +131,9 @@ class CamperUser(User):
         - we keep the name because it should still be available for barcamp admins as it was rightfully recorded while registering
         """
 
-        self.email         = unicode(uuid.uuid4())
+        self.email         = str(uuid.uuid4())
         self.bio           = ""
-        self.username      = unicode(uuid.uuid4())
+        self.username      = str(uuid.uuid4())
         self.twitter       = ""
         self.facebook      = ""
         self.homepage      = ""

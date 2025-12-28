@@ -44,7 +44,7 @@ class ParticipantsDataEditView(BarcampBaseHandler):
         registration_form = self.barcamp.registration_form
         if self.request.method == 'POST' and form.validate():
             f = form.data
-            f['name'] = unicode(uuid.uuid4())
+            f['name'] = str(uuid.uuid4())
             
             # clean up choices
             new_choices = []

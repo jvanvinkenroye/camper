@@ -28,10 +28,10 @@ class EntryView(object):
             asset = self.app.module_map.uploader.get(self.entry.image)
         except AssetNotFound:
             return None
-        except Exception, e:
+        except Exception as e:
             return None
         return dict(
-                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in asset.variants.items()]
+                [(vid, uf('asset', asset_id = asset._id)) for vid, asset in list(asset.variants.items())]
         )
     
 
@@ -42,7 +42,7 @@ class EntryView(object):
         except AssetNotFound:
             asset = None
         if not asset:
-            return u""
+            return ""
         v = asset.variants['fullwidth']
         url = self.app.url_for("asset", asset_id = v._id)
         amap = html_params(**kwargs)
@@ -59,7 +59,7 @@ class EntryView(object):
         except AssetNotFound:
             asset = None
         if not asset:
-            return u""
+            return ""
         v = asset.variants['fullwidth']
         url = self.app.url_for("asset", asset_id = v._id, _full = True)
         return url

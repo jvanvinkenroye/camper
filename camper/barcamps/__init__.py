@@ -1,35 +1,35 @@
-import index
-import images
-import add
-import edit
-import newsletter
-import sessions
-import userlist
-import pads
-import permissions
-import location
-import registration
-import registrationwizard
-import ticketwizard
-import dashboard
-import delete
-import tweetwally
-import sponsors
-import events
-import sessionboard
-import user_events
-import sessionpad
-import galleries
-import design
-import wizard
-import ticketeditor
-import mytickets
-import ticketlist
-import legal
-import legaledit
-import socialedit
-import duplicate
-import customfields
+from . import index
+from . import images
+from . import add
+from . import edit
+from . import newsletter
+from . import sessions
+from . import userlist
+from . import pads
+from . import permissions
+from . import location
+from . import registration
+from . import registrationwizard
+from . import ticketwizard
+from . import dashboard
+from . import delete
+from . import tweetwally
+from . import sponsors
+from . import events
+from . import sessionboard
+from . import user_events
+from . import sessionpad
+from . import galleries
+from . import design
+from . import wizard
+from . import ticketeditor
+from . import mytickets
+from . import ticketlist
+from . import legal
+from . import legaledit
+from . import socialedit
+from . import duplicate
+from . import customfields
 
 from starflyer import Module, URL
 

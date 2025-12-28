@@ -74,7 +74,7 @@ class BlogEntries(Collection):
             slug = original_slug = string2filename(obj['title'])
             while True:
                 bcid = obj['barcamp']
-                if self.find_one({'slug' : slug, 'barcamp' : unicode(bcid)}) is None:
+                if self.find_one({'slug' : slug, 'barcamp' : str(bcid)}) is None:
                     break
                 slug = original_slug+"_%s" %i
                 i = i + 1
@@ -87,7 +87,7 @@ class BlogEntries(Collection):
         if barcamp is None:
             return self.find_one({'slug' : slug, 'barcamp' : "___"})
         else:
-            return self.find_one({'slug' : slug, 'barcamp' : unicode(barcamp._id)})
+            return self.find_one({'slug' : slug, 'barcamp' : str(barcamp._id)})
 
     def by_barcamp(self, barcamp, sort_by = "published", ascending = False, only_published = True, only_past = True):
         """return all blog entries for a barcamp sorted by date
@@ -103,7 +103,7 @@ class BlogEntries(Collection):
         """
         n = datetime.datetime.now()
         q = {
-            'barcamp' : unicode(barcamp._id)
+            'barcamp' : str(barcamp._id)
         }
         if only_past:
             q['published'] = {'$lt' : n}
@@ -114,7 +114,7 @@ class BlogEntries(Collection):
     def add(self, entry, barcamp = None):
         """adds a new blog entry"""
         if barcamp is not None:
-            entry.barcamp = unicode(barcamp._id)
+            entry.barcamp = str(barcamp._id)
         else:
             raise ValueError, "you need to provide a barcamp"
         return self.put(entry)

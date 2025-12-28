@@ -1,10 +1,10 @@
 from starflyer import Module, URL
 
-import add
-import entries
-import edit
-import view
-import workflow
+from . import add
+from . import entries
+from . import edit
+from . import view
+from . import workflow
 
 class BlogModule(Module):
     """handles everything regarding blogposts"""

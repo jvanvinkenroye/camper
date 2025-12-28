@@ -1,6 +1,6 @@
 from mongogogo import *
 import datetime
-from HTMLParser import HTMLParser
+from html.parser import HTMLParser
 from mongogogo.schema import Filter
 
 __all__=["Session", "Sessions", "Comment", "Comments"]
@@ -9,6 +9,7 @@ class MLStripper(HTMLParser):
     """html parser for stripping all tags from a string"""
 
     def __init__(self):
+        super().__init__()
         self.reset()
         self.fed = []
 
@@ -90,14 +91,14 @@ class Session(Record):
     def vote(self, user_id):
         """add a vote to the session proposal"""
         if user_id not in self.voted_for:
-            self.voted_for.append(unicode(user_id))
+            self.voted_for.append(str(user_id))
             self.vote_count = len(self.voted_for)
             self.save()
         return self.vote_count
 
     def unvote(self, user_id):
         """remove a vote from a session proposal"""
-        user_id = unicode(user_id) # make sure it's not an objectid
+        user_id = str(user_id) # make sure it's not an objectid
         if user_id in self.voted_for:
             self.voted_for.remove(user_id)
             self.vote_count = len(self.voted_for)
@@ -107,11 +108,11 @@ class Session(Record):
     def get_comments(self, sort_by="created", sort_order=1):
         """return the list of comments for this session"""
         coll = self._collection.md.config.dbs.session_comments
-        return list(coll.find({'session_id' : unicode(self._id)}).sort(sort_by, sort_order))
+        return list(coll.find({'session_id' : str(self._id)}).sort(sort_by, sort_order))
 
     def has_voted(self, user_id):
         """returns True/False depending if the user has voted for this proposal"""
-        return unicode(user_id) in self.voted_for
+        return str(user_id) in self.voted_for
 
 class Sessions(Collection):
     

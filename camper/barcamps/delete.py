@@ -26,7 +26,7 @@ class DeleteConfirmView(BarcampBaseHandler):
         barcamp_id = self.barcamp._id
 
         # delete pages
-        self.config.dbs.pages._remove({'barcamp' : unicode(self.barcamp._id)})
+        self.config.dbs.pages._remove({'barcamp' : str(self.barcamp._id)})
         
         # delete sessions
         sessions = self.config.dbs.sessions._remove({'barcamp_id' : str(barcamp_id)})

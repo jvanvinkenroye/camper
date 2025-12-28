@@ -1,7 +1,7 @@
 from starflyer import Handler, redirect, asjson
 from camper import logged_in, is_admin, ensure_barcamp
 from camper.barcamps.base import BarcampBaseHandler
-from base import EntryView
+from .base import EntryView
 import werkzeug.exceptions
 
 __all__=['ListView', 'ArticleView']

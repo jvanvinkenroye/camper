@@ -6,7 +6,7 @@ from wtforms import *
 from camper.handlers.forms import *
 import werkzeug.exceptions
 import xlwt
-from cStringIO import StringIO
+from io import BytesIO
 import datetime
 
 from camper.services import RegistrationService, RegistrationError, TicketService
@@ -29,7 +29,7 @@ class BarcampSubscribe(BarcampBaseHandler):
         if not view.is_admin and not user==self.user:
             self.flash(self._("You are not allowed to change this."), category="danger")
             return redirect(self.url_for(".userlist", slug = self.barcamp.slug))
-        if unicode(user._id) not in self.barcamp.subscribers:
+        if str(user._id) not in self.barcamp.subscribers:
             self.barcamp.subscribe(self.user) # we can only subscribe our own user, thus self.user and not user
             self.flash(self._("You are now on the list of people interested in the barcamp"), category="success")
         else:
@@ -55,9 +55,9 @@ class BarcampRegister(BarcampBaseHandler):
             return "registration is not open yet"
 
         # check if the user has filled out all the required information on the form already
-        uid = unicode(self.user._id)
+        uid = str(self.user._id)
 
-        if not self.barcamp.registration_data.has_key(uid) and self.barcamp.registration_form:
+        if uid not in self.barcamp.registration_data and self.barcamp.registration_form:
             # user is not in list and we have a form
             return redirect(self.url_for(".registration_form", slug = self.barcamp.slug))
 
@@ -76,7 +76,7 @@ class BarcampRegister(BarcampBaseHandler):
             view = self.barcamp_view,
             barcamp = self.barcamp,
             title = self.barcamp.name,
-            has_form_data = self.barcamp.registration_data.has_key(uid),
+            has_form_data = uid in self.barcamp.registration_data,
             form_data = self.barcamp.registration_data.get(uid,{}),
             **self.barcamp)
 
@@ -92,7 +92,7 @@ class RegistrationData(BarcampBaseHandler):
         if not self.logged_in:
             return {}
         r = []
-        uid = unicode(self.user._id)
+        uid = str(self.user._id)
         for e in self.barcamp.eventlist:
             ud = {
                 'eid' : e._id,
@@ -115,13 +115,13 @@ class RegistrationData(BarcampBaseHandler):
         reg = RegistrationService(self, self.user)
 
         eid = self.request.form.get("eid")
-        uid = unicode(self.user._id)
+        uid = str(self.user._id)
         event = self.barcamp.get_event(eid)
         status = self.request.form.get("status") # can be join, maybe, not
         
         try:
             reg.set_status(eid, status)
-        except RegistrationError, e:
+        except RegistrationError as e:
             return {
                 'status' : 'error',
                 'message' : 'registration is not possible'
@@ -169,14 +169,14 @@ class RegistrationForm(BarcampBaseHandler):
                 setattr(RegistrationForm, field['name'], SelectField(field['title'], vs, description = field['description'] or " ", 
                     choices = field['choices']))
 
-        uid = unicode(self.user._id)
+        uid = str(self.user._id)
         form_data = self.barcamp.registration_data.get(uid, {})
         form = RegistrationForm(self.request.form, config = self.config)
         if self.request.method == 'POST' and form.validate():
             f = form.data
 
             # save data
-            uid = unicode(self.user._id)
+            uid = str(self.user._id)
             self.barcamp.registration_data[uid] = f
             self.barcamp.save()
             self.flash(self._("Your information was updated"), category="success")
@@ -246,18 +246,18 @@ class RegistrationDataExport(BarcampBaseHandler):
         # now write all the users
         for ticket in all_tickets:
             c = 7
-            ws.write(i, 0, unicode(ticket['fullname'])) 
-            ws.write(i, 1, unicode(ticket['ticketclass'])) 
-            ws.write(i, 2, unicode(ticket['workflow'])) 
-            ws.write(i, 3, unicode(ticket['created'])) 
-            ws.write(i, 4, unicode(ticket['cancel_date'])) 
-            ws.write(i, 5, unicode(ticket['cancel_request_date'])) 
-            ws.write(i, 6, unicode(ticket['cancel_reason'])) 
+            ws.write(i, 0, str(ticket['fullname'])) 
+            ws.write(i, 1, str(ticket['ticketclass'])) 
+            ws.write(i, 2, str(ticket['workflow'])) 
+            ws.write(i, 3, str(ticket['created'])) 
+            ws.write(i, 4, str(ticket['cancel_date'])) 
+            ws.write(i, 5, str(ticket['cancel_request_date'])) 
+            ws.write(i, 6, str(ticket['cancel_reason'])) 
 
             # write registration data if present
             record = data.get(ticket.user_id, {})    
             for field in [f['name'] for f in form]:
-                ws.write(i, c, unicode(record.get(field, "n/a")))
+                ws.write(i, c, str(record.get(field, "n/a")))
                 c = c + 1
 
             i = i + 1
@@ -341,9 +341,9 @@ class RegistrationDataExport(BarcampBaseHandler):
             c = c + 1
 
         # now write all the users
-        for uid, record in users.items():
+        for uid, record in list(users.items()):
             c = 1
-            ws.write(i, 0, unicode(record['fullname'])) #name
+            ws.write(i, 0, str(record['fullname'])) #name
 
             # write attendance
             for e in events:
@@ -354,7 +354,7 @@ class RegistrationDataExport(BarcampBaseHandler):
             # write registration data if present
             record = data.get(uid, {})    
             for field in [f['name'] for f in form]:
-                ws.write(i, c, unicode(record.get(field, "n/a")))
+                ws.write(i, c, str(record.get(field, "n/a")))
                 c = c + 1
 
             i = i + 1
@@ -375,7 +375,7 @@ class RegistrationDataExport(BarcampBaseHandler):
 
         # write the actual file
         filename = "%s-%s-participants.xls" %(datetime.datetime.now().strftime("%y-%m-%d"), self.barcamp.slug)    
-        stream = StringIO()
+        stream = BytesIO()
         wb.save(stream)
         response = self.app.response_class(stream.getvalue(), content_type="application/excel")
         response.headers['Content-Disposition'] = 'attachment; filename="%s"' % filename

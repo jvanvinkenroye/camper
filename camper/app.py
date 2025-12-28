@@ -11,7 +11,7 @@ from sfext.uploader import upload_module, Assets, ImageSizeProcessor
 from sfext.uploader.stores import FilesystemStore
 from sfext.babel import babel_module, T
 from sfext.mail import mail_module
-from exceptions import *
+from .exceptions import *
 
 import markdown
 import bleach
@@ -22,12 +22,12 @@ from jinja2 import evalcontextfilter, Markup, escape
 from etherpad_lite import EtherpadLiteClient
 
 import userbase
-import handlers
-import barcamps
-import db
-import login
-import blog
-import pages
+from . import handlers
+from . import barcamps
+from . import db
+from . import login
+from . import blog
+from . import pages
 
 #
 # custom jinja filters
@@ -40,15 +40,15 @@ _striptags_re = re.compile(r'(<!--.*?-->|<[^>]*>)')
 @evalcontextfilter
 def nl2br(eval_ctx, value):
     value = _striptags_re.sub(' ', value)
-    result = u'\n\n'.join(u'<p>%s</p>' % p.replace('\n', '<br>\n')
+    result = '\n\n'.join('<p>%s</p>' % p.replace('\n', '<br>\n')
                       for p in _paragraph_re.split(escape(value)))
     if eval_ctx.autoescape:
         result = Markup(result)
     return result
 
-def do_currency(value, currency=u"€"):
+def do_currency(value, currency="€"):
     """format currency aware"""
-    return u'{0:.2f} {1}'.format(value, currency).replace(".",",")
+    return '{0:.2f} {1}'.format(value, currency).replace(".",",")
 
 try:
     import simplejson as json
@@ -158,12 +158,12 @@ def get_locale(handler):
         l = request_lang
 
     # check cookie now if it needs to override
-    if handler.session.has_key("LANG"):
+    if "LANG" in handler.session:
         if handler.session['LANG'] in ACCEPTED_LANGUAGES:
             l = handler.session['LANG']
 
     # or maybe the user wants to force it
-    if handler.request.args.has_key("__l"):
+    if "__l" in handler.request.args:
         if handler.request.args['__l'] in ACCEPTED_LANGUAGES:
             l = handler.request.args['__l']
 

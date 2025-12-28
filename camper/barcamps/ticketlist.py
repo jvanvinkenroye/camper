@@ -83,12 +83,12 @@ class TicketList(BarcampBaseHandler):
             self.log.debug("canceling ticket")
             try:
                 ticketservice.cancel_ticket(tc_id, ticket_id)
-            except TicketError, e:
-                print "oops", e
+            except TicketError as e:
+                print("oops", e)
                 self.log.exception("an error occurred during canceling the ticket")
                 return {'status' : 'error', 'reload' : False, 'msg' : self._('An error occurred while canceling the ticket')}
-            except Exception, e:
-                print "oops again", e
+            except Exception as e:
+                print("oops again", e)
         return {'status' : 'success', 'reload' : True}
 
 
@@ -97,8 +97,8 @@ class TicketList(BarcampBaseHandler):
 class CancelForm(BaseForm):
     """form for adding a new ticket class"""
 
-    reason         = TextAreaField(T(u"Reason"), [validators.Required(), validators.Length(max=10000)],
-                description = T(u'Please give a reason for canceling here.'),
+    reason         = TextAreaField(T("Reason"), [validators.Required(), validators.Length(max=10000)],
+                description = T('Please give a reason for canceling here.'),
     )
     
 class TicketCancel(BarcampBaseHandler):

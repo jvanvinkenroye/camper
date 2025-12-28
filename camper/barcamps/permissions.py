@@ -26,8 +26,8 @@ class Permissions(BarcampBaseHandler):
         try:
             self.barcamp.set_workflow(self.request.form.get("wf",""))
             self.barcamp.save()
-        except WorkflowError, e:
-            print e
+        except WorkflowError as e:
+            print(e)
             self.flash(self._("you cannot perform this action."), category="error")
             return redirect(self.url_for(".admin_wizard", slug=slug))
 
@@ -79,14 +79,14 @@ class Admin(BarcampBaseHandler):
         email = self.request.form.get("email")
         user = self.app.module_map.userbase.get_user_by_email(email)
         if user is None:
-            self.flash(self._(u"a user with this email address wasn't found in our database."), category="error")
+            self.flash(self._("a user with this email address wasn't found in our database."), category="error")
             return redirect(self.url_for("barcamps.permissions", slug = slug))
 
         uid = str(user._id)
         if uid not in self.barcamp.admins:
             self.barcamp.add_admin(user)
             self.barcamp.save()
-            self.flash(self._(u"%s is not an administrator for this barcamp.") %user.fullname)
+            self.flash(self._("%s is not an administrator for this barcamp.") %user.fullname)
 
         return redirect(self.url_for("barcamps.permissions", slug = slug))
 
@@ -96,10 +96,10 @@ class Admin(BarcampBaseHandler):
     def delete(self, slug = None):
         uid = self.request.args.get("uid")
         if len(self.barcamp.admins)<2:
-            self.flash(self._(u"you at least need to have one administrator."), category="error")
+            self.flash(self._("you at least need to have one administrator."), category="error")
             return redirect(self.url_for("barcamps.permissions", slug = slug))
         if uid in self.barcamp.admins:
             self.barcamp.remove_admin_by_id(uid)
             self.barcamp.save()
-        self.flash(self._(u"Administrator deleted."))
+        self.flash(self._("Administrator deleted."))
         return redirect(self.url_for("barcamps.permissions", slug = slug))

@@ -42,7 +42,7 @@ class RegistrationService(object):
         if self.barcamp.workflow != "registration" and status!="deleted":
             raise RegistrationError("The barcamp is not open for registration yet")
  
-        uid = unicode(self.user._id)
+        uid = str(self.user._id)
         event = self.barcamp.get_event(eid)
         was_going = uid in event.participants # for sending out the unregister notification
         was_on_waitinglist = uid in event.waiting_list 

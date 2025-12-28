@@ -4,7 +4,7 @@ from starflyer import Handler, redirect
 from camper import BaseForm, db, logged_in, string2filename, BaseHandler, is_admin, ensure_page
 from camper.barcamps.base import BarcampBaseHandler
 from wtforms import *
-from base import PageView
+from .base import PageView
 
 __all__ = ['View']
 
@@ -56,7 +56,7 @@ class View(BarcampBaseHandler):
     def delete(self, slug = None, page_slug = None):
         """delete a page"""
         self.page.remove()
-        self.flash(self._(u"the page has been deleted"))
+        self.flash(self._("the page has been deleted"))
         if self.barcamp is not None:
             url = self.url_for("barcamps.index", slug = self.barcamp.slug)
         else:

@@ -10,7 +10,7 @@
                 <a href="{{url_for(".registration_form", slug = slug)}}" class="btn btn-xs btn-info"><i class="fa fa-pencil"></i> {{_('Edit')}}</a>
                 </h3>
                 <table class="table table-bordered">
-                    {% for k,v in form_data.iteritems() %}
+                    {% for k,v in form_data.items() %}
                         <tr>
                             <td><strong>{{k}}</strong></td>
                             <td>{{v}}</td>

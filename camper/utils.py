@@ -22,11 +22,11 @@ def string2filename(s, path = None):
     s = s.replace("\\","/")
     _, s = os.path.split(s)
     
-    res = u''
-    mkeys = mapping.keys()
+    res = ''
+    mkeys = list(mapping.keys())
     for c in s:
         o = ord(c)
-        if o in mapping.keys():
+        if o in list(mapping.keys()):
             res = res+mapping[o]
             continue
         if decomposition(c):
@@ -55,7 +55,7 @@ def string2filename(s, path = None):
             return filename
             
     for idx in range(1,100):
-        u = unicode(uuid.uuid4())
+        u = str(uuid.uuid4())
         filename = "%s-%s%s" %(root, u, ext)
         if not os.path.exists(os.path.join(path,filename)):
             return filename

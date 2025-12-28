@@ -7,7 +7,6 @@ from wtforms import *
 from camper.handlers.forms import *
 import werkzeug.exceptions
 import xlwt
-from cStringIO import StringIO
 import datetime
 from bson import ObjectId
 from sfext.babel import T
@@ -38,7 +37,7 @@ class MyTickets(BarcampBaseHandler):
             return redirect(self.url_for(".index", slug = self.barcamp.slug))
 
 
-        uid = unicode(self.user._id) if self.logged_in else None
+        uid = str(self.user._id) if self.logged_in else None
         form_data = self.barcamp.registration_data.get(uid,{})
         has_form_data = len(form_data) # we need to at least have one key
         
@@ -115,8 +114,8 @@ class TicketPDF(BarcampBaseHandler):
 class CancelForm(BaseForm):
     """form for adding a new ticket class"""
 
-    reason         = TextAreaField(T(u"Reason"), [validators.Optional(), validators.Length(max=10000)],
-                description = T(u'Please give a reason for canceling here (optional).'),
+    reason         = TextAreaField(T("Reason"), [validators.Optional(), validators.Length(max=10000)],
+                description = T('Please give a reason for canceling here (optional).'),
     )
     
 class TicketCancel(BarcampBaseHandler):

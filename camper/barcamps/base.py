@@ -157,7 +157,7 @@ class BarcampBaseHandler(BaseHandler):
 
         # now compute the completeness based on what is in results
         full_points = len(results)
-        has_points = len([x for x in results.values() if x]) # len of all trues
+        has_points = len([x for x in list(results.values()) if x]) # len of all trues
         percentage = int(float(has_points) / float(full_points) * 100)
 
         # add the rest of the data to the results dict

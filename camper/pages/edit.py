@@ -6,10 +6,10 @@ from ..barcamps.base import BarcampBaseHandler
 from wtforms import *
 from camper.handlers.forms import *
 from sfext.babel import T
-from base import PageView
+from .base import PageView
 
 
-from add import PageForm
+from .add import PageForm
 
 
 class EditView(BarcampBaseHandler):

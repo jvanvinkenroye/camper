@@ -25,19 +25,19 @@ class MigrateBarcamps(ScriptBase):
         size = self.barcamp['size']
         e = copy.copy(e) # better work with a copy
 
-        if not e.has_key("_id"):
-            e['_id'] = unicode(uuid.uuid4())
+        if "_id" not in e:
+            e['_id'] = str(uuid.uuid4())
             log.info("id added,")
-        if not e.has_key("size"):
+        if "size" not in e:
             e['size'] = size
             log.info("size added,")
-        if not e.has_key("timetable"):
+        if "timetable" not in e:
             e['timetable'] = {}
             log.info("timetable added")
-        if not e.has_key("maybe"):
+        if "maybe" not in e:
             e['maybe'] = []
             log.info("maybe added",)
-        if not e.has_key("own_location"):
+        if "own_location" not in e:
             e['own_location'] = False
             log.info("own location set")
         e['description'] = markdownify(e['description'])
@@ -51,7 +51,7 @@ class MigrateBarcamps(ScriptBase):
             events = {}
             for single_date in daterange(e['start_date'], e['end_date']):
                 e = copy.copy(e)
-                e['_id'] = unicode(uuid.uuid4())
+                e['_id'] = str(uuid.uuid4())
                 e['date'] = single_date
                 e['start_time'] = "8:00"
                 e['end_time'] = "18:00"

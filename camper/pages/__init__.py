@@ -1,8 +1,8 @@
-import add
-import view
-import images
-import edit
-import entries
+from . import add
+from . import view
+from . import images
+from . import edit
+from . import entries
 from starflyer import Module, URL
 
 

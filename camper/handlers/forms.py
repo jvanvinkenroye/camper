@@ -9,7 +9,7 @@ from wtforms import *
 from wtforms import validators as v
 from wtforms.widgets import html_params, HTMLString, HiddenInput, TextInput
 from wtforms.compat import text_type, iteritems
-from cgi import escape
+from html import escape
 
 from jinja2 import Template
 import bleach
@@ -54,16 +54,16 @@ def checkbox_button(field, **kwargs):
         button_params['class'] = button_params['class'] + " " + kwargs['class']
 
     html = [
-        u'<input %s />' %html_params(**hidden_params),
-        u'<button %s >' %html_params(**button_params)
+        '<input %s />' %html_params(**hidden_params),
+        '<button %s >' %html_params(**button_params)
     ]
     if value:
-        html.append(u'<i class="icon icon-ok icon-nok"></i> ')
+        html.append('<i class="icon icon-ok icon-nok"></i> ')
     else:
-        html.append(u'<i class="icon icon-nok"></i> ')
+        html.append('<i class="icon icon-nok"></i> ')
     html.append(field.label.text)
-    html.append(u"</button>")
-    return u''.join(html)
+    html.append("</button>")
+    return ''.join(html)
 
 class CurrencyField(DecimalField):
     """a currency field is a decimal field with additional options e.g. for internationalization
@@ -90,7 +90,7 @@ class CurrencyField(DecimalField):
                 self.data = decimal.Decimal(data)
             except ValueError:
                 self.data = None
-                raise ValueError(self.gettext(u'Not a valid currency value'))
+                raise ValueError(self.gettext('Not a valid currency value'))
 
 
 
@@ -110,13 +110,13 @@ class BooleanValueField(Field):
         # Checkboxes and submit buttons simply do not send a value when
         # unchecked/not pressed. So the actual value="" doesn't matter for
         # purpose of determining .data, only whether one exists or not.
-        self.data = valuelist[0] == u"1"
+        self.data = valuelist[0] == "1"
 
     def _value(self):
         if self.raw_data:
-            return unicode(self.raw_data[0])
+            return str(self.raw_data[0])
         else:
-            return u'y'
+            return 'y'
 
 class JSONField(Field):
     """a JSON field"""
@@ -125,13 +125,13 @@ class JSONField(Field):
         if self.data:
             return json.dumps(self.data)
         else:
-            return u''
+            return ''
 
     def process_formdata(self, valuelist):
         if valuelist and len(valuelist)>0:
             self.data = json.loads(valuelist[0])
         else:
-            self.data = u""
+            self.data = ""
 
 
 class UploadWidget(object):
@@ -233,7 +233,7 @@ class UploadField(Field):
         if self.data:
             return self.data
         else:
-            return u''
+            return ''
 
 class DateTimePickerWidget(object):
     """date time widget using datepair and timepicker"""

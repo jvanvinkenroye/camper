@@ -18,13 +18,13 @@ class ProfileImageAssetUploadView(AssetUploadView):
 class EditForm(BaseForm):
     """form for adding a barcamp"""
     user_id       = HiddenField()
-    fullname      = TextField(T(u"Fullname"))
-    username      = TextField(T(u"url name (username)"), [validators.Length(min=3, max=50), validators.Required(), validators.Regexp('^[a-zA-Z0-9_]+$')], description=T("this is the url path of your profile page, should only contain letters and numbers"))
-    bio           = TextAreaField(T(u"About me"))
-    organisation  = TextField(T(u"Organization"), [validators.Length(max=100)], description = T("your school, company, institution (max. 100 characters)"))
-    twitter       = TextField(T(u"Twitter"), [validators.Length(max=100)], description = T("your twitter username"))
-    facebook      = TextField(T(u"Facebook"), [validators.Length(max=255)], description = T("path to your facebook profile (without domain)"))
-    image         = UploadField(T(u"Profile Image (optional)"))
+    fullname      = TextField(T("Fullname"))
+    username      = TextField(T("url name (username)"), [validators.Length(min=3, max=50), validators.Required(), validators.Regexp('^[a-zA-Z0-9_]+$')], description=T("this is the url path of your profile page, should only contain letters and numbers"))
+    bio           = TextAreaField(T("About me"))
+    organisation  = TextField(T("Organization"), [validators.Length(max=100)], description = T("your school, company, institution (max. 100 characters)"))
+    twitter       = TextField(T("Twitter"), [validators.Length(max=100)], description = T("your twitter username"))
+    facebook      = TextField(T("Facebook"), [validators.Length(max=255)], description = T("path to your facebook profile (without domain)"))
+    image         = UploadField(T("Profile Image (optional)"))
 
     # TODO: maybe change email, too?
     def validate_email(form, field):

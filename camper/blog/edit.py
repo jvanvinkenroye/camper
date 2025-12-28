@@ -2,10 +2,10 @@ from starflyer import Handler, redirect, asjson
 from bson import ObjectId
 from camper import logged_in, is_admin, ensure_barcamp
 from camper.barcamps.base import BarcampBaseHandler
-from base import EntryView
+from .base import EntryView
 
 
-from add import EntryForm
+from .add import EntryForm
 
 __all__=['EditView']
 
@@ -32,7 +32,7 @@ class EditView(BarcampBaseHandler):
         if self.request.method == 'POST' and form.validate():
             f = form.data
             entry.update(f)
-            if self.request.form.has_key("publish"):
+            if "publish" in self.request.form:
                 entry.workflow = "published"
             entry.save()
             self.flash(self._("The blog entry was updated"), category="info")

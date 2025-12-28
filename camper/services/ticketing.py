@@ -96,7 +96,7 @@ class TicketService(object):
         paid = self.barcamp.paid_tickets
         preregistration = self.barcamp.preregistration
 
-        uid = unicode(self.user._id)
+        uid = str(self.user._id)
         ticket_class= self.barcamp.get_ticket_class(tc_id)
 
         # does the ticket class exist
@@ -228,7 +228,7 @@ class TicketService(object):
             if self.user:
                 uid = self.user._id
                 userids = [t.user_id for t in tickets_for_class]
-                if unicode(self.user._id) in userids:
+                if str(self.user._id) in userids:
                     tc['has_ticket'] = True
                         
             if not tc['has_ticket']:
@@ -391,8 +391,8 @@ class TicketService(object):
             tmpl = jinja2.Template(barcamp.mail_templates['%s_text' %template_name])
             kwargs['url'] = self.handler.url_for("barcamps.index", _full = True, slug = self.barcamp.slug)
             payload = tmpl.render()
-            for kw, value in kwargs.items():
-                payload = payload.replace(u'((%s))' %kw, value)
+            for kw, value in list(kwargs.items()):
+                payload = payload.replace('((%s))' %kw, value)
             self.send(send_to, subject, payload, ticket_pdf)
 
 

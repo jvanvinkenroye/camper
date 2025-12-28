@@ -86,8 +86,8 @@ class Pages(Collection):
         """adds a new page into a slot at the end of it. You can give the page object without the slot set and it will do the rest"""
         page.slot = slot
         if barcamp is not None:
-            page.barcamp = unicode(barcamp._id)
-            page.index = self.find({'slot' : page.slot, 'barcamp' : unicode(barcamp._id)}).count()
+            page.barcamp = str(barcamp._id)
+            page.index = self.find({'slot' : page.slot, 'barcamp' : str(barcamp._id)}).count()
         else:
             page.barcamp = "___"
             page.index = self.find({'slot' : page.slot, 'barcamp' : "___"}).count()
@@ -98,14 +98,14 @@ class Pages(Collection):
         if barcamp is None:
             return self.find_one({'slug' : slug, 'barcamp' : "___"})
         else:
-            return self.find_one({'slug' : slug, 'barcamp' : unicode(barcamp._id)})
+            return self.find_one({'slug' : slug, 'barcamp' : str(barcamp._id)})
 
     def remove_from_slot(self, slot, index, barcamp=None):
         """removes a page at index ``index``"""
         if barcamp is None:
             page = self.find_one({'slot' : slot, 'index' : index, 'barcamp' : "___"})
         else:
-            page = self.find_one({'slot' : slot, 'index' : index, 'barcamp' : unicode(barcamp._id)})
+            page = self.find_one({'slot' : slot, 'index' : index, 'barcamp' : str(barcamp._id)})
         self.remove(page)
 
     def for_slot(self, slot, barcamp=None):
@@ -113,7 +113,7 @@ class Pages(Collection):
         if barcamp is None:
             return self.find({'slot' : slot, 'barcamp' : "___"}).sort("index", 1)
         else:
-            return self.find({'slot' : slot, 'barcamp' : unicode(barcamp['_id'])}).sort("index", 1)
+            return self.find({'slot' : slot, 'barcamp' : str(barcamp['_id'])}).sort("index", 1)
 
 
 

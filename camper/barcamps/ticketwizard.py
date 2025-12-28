@@ -7,7 +7,6 @@ from camper.handlers.forms import *
 import werkzeug.exceptions
 import xlwt
 import pprint
-from cStringIO import StringIO
 import datetime
 
 from camper.services import * 
@@ -62,7 +61,7 @@ class TicketWizard(BarcampBaseHandler):
 
         # retrieve existing data if user is logged in
         if self.logged_in:
-            uid = unicode(self.user._id)
+            uid = str(self.user._id)
             form_data = self.barcamp.registration_data.get(uid, {})
         else:
             form_data = {}
@@ -114,11 +113,11 @@ class TicketWizard(BarcampBaseHandler):
 
             # double opt in should be done already, we only have to remember
             # to tell the user after registration
-            uid = unicode(user._id)
+            uid = str(user._id)
             self.log.debug("created new user", uid=uid)
 
         else:
-            uid = unicode(self.user._id)
+            uid = str(self.user._id)
 
 
         # store registration details
@@ -130,7 +129,7 @@ class TicketWizard(BarcampBaseHandler):
             for tc_id in tc_ids:
                 try:
                     status = ticketservice.register(tc_id, new_user = new_user)
-                except TicketError, e:
+                except TicketError as e:
                     self.log.error("an exception when registering a ticket occurred", error_msg = e.msg)
                     raise ProcessingError(str(e))
                     return 
@@ -161,7 +160,7 @@ class TicketWizard(BarcampBaseHandler):
         if self.request.method == "POST":
             try:
                 self.process_post_data()
-            except ProcessingError, e:
+            except ProcessingError as e:
                 self.log.exception()
                 self.flash(self._("Unfortunately an error occurred when trying to register you. Please try again or contact the barcamptools administrator."), category="danger")
             else:
